@@ -29,8 +29,8 @@ button { background: #ffd27d; color: #111; font-weight: 600; }
   <button>Send</button>
 </form>
 <p id="status" role="status"></p>
-<script src="vendor/mqtt.min.js"></script>
-<script src="common.js"></script>
+<script src="vendor/mqtt.min.js?v=2"></script>
+<script src="common.js?v=2"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };
 $('code').value = localStorage.getItem('send.code') || '';
