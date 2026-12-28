@@ -2,7 +2,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Outfit, system-ui, sans-serif; color: #f3f3f5; background: #0a0a0c; font-size: .95vw; overflow: hidden; }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .22; transition: opacity .6s; }
-main { display: grid; grid-template-columns: 37% 1fr; gap: 3vw; height: 100vh; padding: 3vw 3.4vw; }
+main { display: grid; grid-template-columns: 37% 1fr; gap: 3vw; height: 100vh; padding: 3vw 3.4vw 5.5vw; }
 .col { display: flex; flex-direction: column; gap: 1vw; min-height: 0; }
 #clock { font-size: 8em; font-weight: 200; line-height: 1; letter-spacing: -.02em; }
 #date { font-size: 1.4em; opacity: .75; margin-top: .4em; }
@@ -34,6 +34,8 @@ li { font-size: 1.5em; padding: .55em .8em; margin-bottom: .4em; background: #ff
 .ambient #sky { opacity: 1; }
 .ambient .card, .ambient nav { visibility: hidden; }
 .ambient #clock { font-size: 13em; }
+#lagos { position: fixed; right: 3.4vw; bottom: 1.6vw; font-size: 1.4em; background: rgba(30,30,35,.72); border: 1px solid #ffffff14; border-radius: 2em; padding: .35em 1.1em; }
+#lagos b { font-weight: 500; font-size: 1.3em; margin-left: .3em; }
 #banner { position: fixed; bottom: 2vw; left: 50%; transform: translateX(-50%); max-width: 70vw; background: #fff; color: #111; padding: 1em 2em; border-radius: 1.2vw; font-size: 2em; overflow-wrap: anywhere; z-index: 2; }
 button, input { font: inherit; padding: .5em 1em; border-radius: .5em; border: 1px solid #fff6; background: #ffffff22; color: inherit; }
 button:focus, input:focus { outline: 3px solid #ffd54a; }
@@ -45,6 +47,7 @@ dialog::backdrop { background: #000a; }
 @media (max-aspect-ratio: 1/1) {
   body { font-size: 16px; overflow: auto; }
   main { display: flex; flex-direction: column; height: auto; }
+  #lagos { position: static; display: table; margin: 12px auto; }
   .card { flex: none; }
   dialog { width: 92vw; }
 }

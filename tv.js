@@ -28,6 +28,9 @@
     var d = new Date();
     $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    $('lagos-time').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' });
+    var there = d.toLocaleDateString([], { weekday: 'short', timeZone: 'Africa/Lagos' });
+    $('lagos-day').textContent = there === d.toLocaleDateString([], { weekday: 'short' }) ? '' : there; // only when it's another day there
     var h = d.getHours();
     $('greeting').textContent = (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + NAME;
     var day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
