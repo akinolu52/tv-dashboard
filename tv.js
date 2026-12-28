@@ -40,7 +40,9 @@
   setInterval(tick, 1000);
 
   // ---- weather ----
-  var sky = { kind: 'clear', night: false };
+  // Add ?weather=snow (or rain, storm, fog, cloud, clear) to the address to preview a look.
+  var preview = (/[?&]weather=(clear|cloud|fog|rain|snow|storm)\b/.exec(location.search) || [])[1];
+  var sky = { kind: preview || 'clear', night: false };
   function kindOf(code) {
     if (code >= 95) return 'storm';
     if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
@@ -70,12 +72,12 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (w) {
         var c = w.current;
-        sky.kind = kindOf(c.weather_code);
+        sky.kind = preview || kindOf(c.weather_code);
         sky.night = !c.is_day;
         $('temp').textContent = Math.round(c.temperature_2m) + '°';
-        $('cond').textContent = NAMES[sky.kind];
+        $('cond').textContent = NAMES[kindOf(c.weather_code)];
         $('icon').textContent = '';
-        $('icon').appendChild(icon(sky.night && sky.kind === 'clear' ? 'night' : sky.kind));
+        $('icon').appendChild(icon(!c.is_day && kindOf(c.weather_code) === 'clear' ? 'night' : kindOf(c.weather_code)));
         $('detail').textContent = 'Feels like ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h';
         var h = w.hourly, start = 0;
         while (start < h.time.length - 1 && h.time[start] < c.time.slice(0, 13)) start++;
@@ -130,23 +132,29 @@
       if (sky.night) drops.forEach(function (d, i) { circle(d.x * W, d.y * H, d.s, 'rgba(255,255,255,' + (.4 + .4 * Math.sin(t / 700 + i)) + ')'); });
       circle(W * .72, H * .16, 36, sky.night ? '#e8ecf5' : '#ffd54a');
     }
-    if ((k === 'cloud' || k === 'fog') && !photo) {
-      drops.slice(0, 9).forEach(function (d) {
-        var x = ((d.x * W + t * .008 * d.s) % (W + 300)) - 150, y = d.y * H * (k === 'fog' ? 1 : .5);
-        [[0, 0, 55], [55, 8, 42], [-55, 12, 38]].forEach(function (p) { circle(x + p[0], y + p[1], p[2], 'rgba(255,255,255,.08)'); });
+    if (k === 'cloud' || k === 'fog') {
+      var fog = k === 'fog';
+      drops.slice(0, fog ? 14 : 9).forEach(function (d) {
+        var x = ((d.x * W + t * .012 * d.s) % (W + 500)) - 250, y = d.y * H * (fog ? 1 : .35), r = (fog ? 190 : 130) * d.s;
+        var puff = g.createRadialGradient(x, y, 0, x, y, r);
+        puff.addColorStop(0, 'rgba(235,240,245,' + (fog ? .28 : .2) + ')');
+        puff.addColorStop(1, 'rgba(235,240,245,0)');
+        g.fillStyle = puff; g.fillRect(x - r, y - r, 2 * r, 2 * r);
       });
     }
     if (k === 'rain' || k === 'storm') {
-      g.strokeStyle = 'rgba(190,215,255,.5)'; g.beginPath();
+      g.strokeStyle = 'rgba(210,230,255,.65)'; g.lineWidth = 1.3; g.beginPath();
       drops.forEach(function (d) {
-        var y = (d.y * H + t * .6 * d.s) % H;
-        g.moveTo(d.x * W, y); g.lineTo(d.x * W - 3, y + 16 * d.s);
+        var x = d.x * (W + 60), y = (d.y * H + t * .7 * d.s) % H;
+        g.moveTo(x, y); g.lineTo(x - 5 * d.s, y + 24 * d.s);
       });
       g.stroke();
-      if (k === 'storm' && t % 6000 < 90) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H); }
+      if (k === 'storm' && t % 6000 < 90) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, 0, W, H); }
     }
-    if (k === 'snow') {
-      drops.forEach(function (d, i) { circle(d.x * W + 12 * Math.sin(t / 900 + i), (d.y * H + t * .045 * d.s) % H, 2 * d.s, 'rgba(255,255,255,.85)'); });
+    if (k === 'snow') { // bigger flakes fall faster, which gives some depth
+      drops.forEach(function (d, i) {
+        circle(d.x * W + 22 * d.s * Math.sin(t / 1100 + i), (d.y * H + t * .05 * d.s) % H, .6 + 2.4 * d.s * d.s, 'rgba(255,255,255,.9)');
+      });
     }
   }
   var last = 0;

@@ -11,7 +11,7 @@ main { display: grid; grid-template-columns: 37% 1fr; gap: 3vw; height: 100vh; p
 .list { flex: 0 1 auto; min-height: 0; }
 [hidden] { display: none; }
 #photo { position: fixed; inset: 0; z-index: -2; background: center / cover no-repeat; filter: brightness(.6); }
-.photo #sky { opacity: .5; }
+.photo #sky { opacity: 1; }
 .photo.ambient #photo { filter: none; }
 .card h2 { font-size: .8em; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; color: #ffd27d; margin-bottom: .9em; }
 #word { font-size: 2.4em; font-weight: 500; }
