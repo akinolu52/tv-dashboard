@@ -21,6 +21,7 @@ button { background: #ffd54a; color: #111; }
     <option value="task">Task for today</option>
     <option value="note">Note</option>
     <option value="clear">Clear tasks</option>
+    <option value="clear-note">Clear note</option>
   </select>
   <label for="text">Text</label>
   <textarea id="text" rows="5" maxlength="1000"></textarea>
@@ -34,7 +35,7 @@ $('code').value = localStorage.getItem('send.code') || '';
 $('f').onsubmit = function (e) {
   e.preventDefault();
   var type = $('type').value, text = $('text').value.trim(), code = $('code').value.trim();
-  if (!text && type !== 'clear') { $('status').textContent = 'Type something first.'; return; }
+  if (!text && type.indexOf('clear') !== 0) { $('status').textContent = 'Type something first.'; return; }
   localStorage.setItem('send.code', code);
   fetch(RELAY + topicFor(code), { method: 'POST', body: JSON.stringify({ t: type, v: text }) })
     .then(function (r) {

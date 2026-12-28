@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="tv.css">
 </head>
 <body>
+<div id="photo"></div>
 <canvas id="sky"></canvas>
 <div id="banner" hidden></div>
 <main>
@@ -34,11 +35,11 @@
       <button id="open-ambient">Ambient mode</button>
       <button id="open-settings">Settings</button>
     </nav>
-    <section class="card grow">
+    <section class="card list" id="tasks-card" hidden>
       <h2>Today's tasks</h2>
       <ul id="tasks"></ul>
     </section>
-    <section class="card grow">
+    <section class="card list" id="note-card" hidden>
       <h2>Notes</h2>
       <div id="note"></div>
     </section>

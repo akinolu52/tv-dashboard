@@ -102,17 +102,34 @@
   var COLORS = { clear: ['#1565c0', '#64b5f6'], cloud: ['#455a64', '#90a4ae'], fog: ['#607d8b', '#b0bec5'],
     rain: ['#1c2b3a', '#4a6274'], snow: ['#37506b', '#9fb6cc'], storm: ['#12121f', '#3b3b55'] };
   function circle(x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  // One photo per kind of weather in bg/. The painted gradient stays if it can't load.
+  var wanted = '', photo = false;
+  function background() {
+    var name = sky.night && (sky.kind === 'clear' || sky.kind === 'cloud') ? 'night' : sky.kind;
+    if (name === wanted) return;
+    wanted = name; photo = false;
+    $('photo').style.backgroundImage = '';
+    var img = new Image();
+    img.onload = function () {
+      if (name !== wanted) return;
+      photo = true;
+      $('photo').style.backgroundImage = 'url(' + img.src + ')';
+    };
+    img.src = 'bg/' + name + '.jpg';
+  }
   function draw(t) {
+    background();
+    document.body.classList.toggle('photo', photo);
     var W = cv.width = 960, H = cv.height = 540, k = sky.kind;
     var colors = sky.night && (k === 'clear' || k === 'cloud') ? ['#050a1f', '#1d2b55'] : COLORS[k];
     var fill = g.createLinearGradient(0, 0, 0, H);
     fill.addColorStop(0, colors[0]); fill.addColorStop(1, colors[1]);
-    g.fillStyle = fill; g.fillRect(0, 0, W, H);
-    if (k === 'clear') {
+    if (!photo) { g.fillStyle = fill; g.fillRect(0, 0, W, H); }
+    if (k === 'clear' && !photo) {
       if (sky.night) drops.forEach(function (d, i) { circle(d.x * W, d.y * H, d.s, 'rgba(255,255,255,' + (.4 + .4 * Math.sin(t / 700 + i)) + ')'); });
       circle(W * .72, H * .16, 36, sky.night ? '#e8ecf5' : '#ffd54a');
     }
-    if (k === 'cloud' || k === 'fog') {
+    if ((k === 'cloud' || k === 'fog') && !photo) {
       drops.slice(0, 9).forEach(function (d) {
         var x = ((d.x * W + t * .008 * d.s) % (W + 300)) - 150, y = d.y * H * (k === 'fog' ? 1 : .5);
         [[0, 0, 55], [55, 8, 42], [-55, 12, 38]].forEach(function (p) { circle(x + p[0], y + p[1], p[2], 'rgba(255,255,255,.08)'); });
@@ -155,14 +172,17 @@
     var list = tasks();
     $('tasks').textContent = '';
     list.forEach(function (x) { $('tasks').appendChild(el('li', x)); });
-    if (!list.length) $('tasks').appendChild(el('li', 'Nothing yet'));
-    $('note').textContent = load('note', 'Send a note from your phone');
+    $('tasks-card').hidden = !list.length;
+    var note = load('note', '').trim();
+    $('note').textContent = note;
+    $('note-card').hidden = !note;
   }
   var hide;
   function apply(m) {
     if (m.t === 'task') save('tasks', { day: today(), items: tasks().concat(m.v).slice(-8) });
     else if (m.t === 'clear') save('tasks', { day: today(), items: [] });
     else if (m.t === 'note') save('note', m.v);
+    else if (m.t === 'clear-note') save('note', '');
     else {
       $('banner').textContent = m.v;
       $('banner').hidden = false;

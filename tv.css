@@ -7,7 +7,11 @@ main { display: grid; grid-template-columns: 37% 1fr; gap: 3vw; height: 100vh; p
 #date { font-size: 1.4em; opacity: .75; margin-top: .4em; }
 #greeting { font-size: 1.8em; font-weight: 600; margin-top: .5em; }
 .card { background: rgba(30,30,35,.72); border: 1px solid #ffffff14; border-radius: 1.3vw; padding: 1.2vw 1.5vw; overflow: hidden; }
-.grow { flex: 1; min-height: 0; }
+.list { flex: 0 1 auto; min-height: 0; }
+[hidden] { display: none; }
+#photo { position: fixed; inset: 0; z-index: -2; background: center / cover no-repeat; filter: brightness(.6); }
+.photo #sky { opacity: .5; }
+.photo.ambient #photo { filter: none; }
 h2 { display: inline-block; font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: #b4521c; border-radius: 1em; padding: .3em .9em; margin-bottom: .9em; }
 #word { font-size: 2em; font-weight: 700; }
 #meaning { font-size: 1.2em; margin: .2em 0; }
