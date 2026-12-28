@@ -5,11 +5,30 @@
   var el = function (tag, text) { var n = document.createElement(tag); n.textContent = text; return n; };
   var today = function () { return new Date().toDateString(); };
 
+  // ---- icons ----
+  var CLOUD = '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.5 3.3 3.3 0 0 0 7 18z"/>';
+  var ICONS = {
+    clear: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    night: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    cloud: CLOUD,
+    fog: '<path d="M4 9h16M3 13h18M5 17h14"/>',
+    rain: '<g transform="translate(0 -3)">' + CLOUD + '</g><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/>',
+    snow: '<g transform="translate(0 -3)">' + CLOUD + '</g><path d="M8 19h.01M12 21h.01M16 19h.01"/>',
+    storm: '<g transform="translate(0 -3)">' + CLOUD + '</g><path d="M13 15l-3 4h4l-3 4"/>'
+  };
+  function icon(kind) {
+    var s = el('span', ''); // fixed markup from ICONS only, never outside data
+    s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[kind] + '</svg>';
+    return s;
+  }
+
   // ---- clock and word of the day ----
   function tick() {
     var d = new Date();
     $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    var h = d.getHours();
+    $('greeting').textContent = h < 5 ? 'Good night.' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
     var day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
     var w = WORDS[day % WORDS.length];
     $('word').textContent = w[0];
@@ -30,8 +49,10 @@
     return 'clear';
   }
   var NAMES = { clear: 'Clear', cloud: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm' };
-  function column(title, main, sub) {
-    var c = el('div', title);
+  function column(title, kind, main, sub) {
+    var c = el('div', '');
+    c.appendChild(el('div', title));
+    c.appendChild(icon(kind));
     c.appendChild(el('b', main));
     c.appendChild(el('div', sub));
     return c;
@@ -52,20 +73,22 @@
         sky.night = !c.is_day;
         $('temp').textContent = Math.round(c.temperature_2m) + '°';
         $('cond').textContent = NAMES[sky.kind];
+        $('icon').textContent = '';
+        $('icon').appendChild(icon(sky.night && sky.kind === 'clear' ? 'night' : sky.kind));
         $('detail').textContent = 'Feels like ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h';
         var h = w.hourly, start = 0;
         while (start < h.time.length - 1 && h.time[start] < c.time.slice(0, 13)) start++;
         $('hours').textContent = '';
-        for (var i = start; i < start + 8 && i < h.time.length; i++) {
-          $('hours').appendChild(column(h.time[i].slice(11, 16), Math.round(h.temperature_2m[i]) + '°',
-            NAMES[kindOf(h.weather_code[i])] + ' ' + (h.precipitation_probability[i] || 0) + '%'));
+        for (var i = start; i < start + 6 && i < h.time.length; i++) {
+          $('hours').appendChild(column(i === start ? 'Now' : h.time[i].slice(11, 16), kindOf(h.weather_code[i]),
+            Math.round(h.temperature_2m[i]) + '°', (h.precipitation_probability[i] || 0) + '%'));
         }
         var d = w.daily;
         $('days').textContent = '';
         d.time.forEach(function (t, j) {
-          $('days').appendChild(column(new Date(t + 'T12:00').toLocaleDateString([], { weekday: 'short' }),
-            Math.round(d.temperature_2m_max[j]) + '° / ' + Math.round(d.temperature_2m_min[j]) + '°',
-            NAMES[kindOf(d.weather_code[j])] + ' ' + (d.precipitation_probability_max[j] || 0) + '%'));
+          $('days').appendChild(column(j === 0 ? 'Today' : new Date(t + 'T12:00').toLocaleDateString([], { weekday: 'short' }),
+            kindOf(d.weather_code[j]), Math.round(d.temperature_2m_max[j]) + '° / ' + Math.round(d.temperature_2m_min[j]) + '°',
+            (d.precipitation_probability_max[j] || 0) + '%'));
         });
       })
       .catch(function () { $('detail').textContent = 'Weather unavailable, retrying'; });
@@ -131,7 +154,7 @@
   function show() {
     var list = tasks();
     $('tasks').textContent = '';
-    list.forEach(function (x) { $('tasks').appendChild(el('li', '• ' + x)); });
+    list.forEach(function (x) { $('tasks').appendChild(el('li', x)); });
     if (!list.length) $('tasks').appendChild(el('li', 'Nothing yet'));
     $('note').textContent = load('note', 'Send a note from your phone');
   }
@@ -163,6 +186,19 @@
   };
   show();
   setInterval(show, 60000);
+
+  // ---- ambient mode: just the sky and clock; any key or click leaves it ----
+  var ambient = function () { return document.body.classList.contains('ambient'); };
+  function leave(e) {
+    if (!ambient()) return;
+    document.body.classList.remove('ambient');
+    $('open-ambient').focus();
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  document.addEventListener('keydown', leave, true);
+  document.addEventListener('click', leave, true);
+  $('open-ambient').onclick = function () { document.body.classList.add('ambient'); this.blur(); };
 
   // ---- settings ----
   $('code').textContent = code();
