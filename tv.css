@@ -1,24 +1,25 @@
+@font-face { font-family: Outfit; src: url(vendor/outfit.woff2); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Figtree, "Segoe UI", system-ui, sans-serif; color: #f3f3f5; background: #0a0a0c; font-size: .95vw; overflow: hidden; }
+body { font-family: Outfit, system-ui, sans-serif; color: #f3f3f5; background: #0a0a0c; font-size: .95vw; overflow: hidden; }
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .22; transition: opacity .6s; }
 main { display: grid; grid-template-columns: 37% 1fr; gap: 3vw; height: 100vh; padding: 3vw 3.4vw; }
 .col { display: flex; flex-direction: column; gap: 1vw; min-height: 0; }
-#clock { font-size: 7.2em; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+#clock { font-size: 8em; font-weight: 200; line-height: 1; letter-spacing: -.02em; }
 #date { font-size: 1.4em; opacity: .75; margin-top: .4em; }
-#greeting { font-size: 1.8em; font-weight: 600; margin-top: .5em; }
+#greeting { font-size: 2.4em; font-weight: 300; margin-top: .5em; }
 .card { background: rgba(30,30,35,.72); border: 1px solid #ffffff14; border-radius: 1.3vw; padding: 1.2vw 1.5vw; overflow: hidden; }
 .list { flex: 0 1 auto; min-height: 0; }
 [hidden] { display: none; }
 #photo { position: fixed; inset: 0; z-index: -2; background: center / cover no-repeat; filter: brightness(.6); }
 .photo #sky { opacity: .5; }
 .photo.ambient #photo { filter: none; }
-h2 { display: inline-block; font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; background: #b4521c; border-radius: 1em; padding: .3em .9em; margin-bottom: .9em; }
-#word { font-size: 2em; font-weight: 700; }
+.card h2 { font-size: .8em; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; color: #ffd27d; margin-bottom: .9em; }
+#word { font-size: 2.4em; font-weight: 500; }
 #meaning { font-size: 1.2em; margin: .2em 0; }
 #example, #detail, .hint { opacity: .65; }
 svg { width: 1.7em; height: 1.7em; vertical-align: middle; }
 .nowline { display: flex; align-items: center; gap: .7em; }
-#temp, #cond { font-size: 1.8em; font-weight: 700; }
+#temp, #cond { font-size: 2em; font-weight: 400; }
 #place { font-size: 1.1em; opacity: .65; }
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; gap: .4vw; margin-top: .9vw; }
 .strip > div { border-radius: .8vw; padding: .5em 0; font-size: .95em; }

@@ -1,4 +1,5 @@
 (function () {
+  var NAME = 'Emmanuel';
   var $ = function (id) { return document.getElementById(id); };
   var load = function (k, d) { try { return JSON.parse(localStorage.getItem('tv.' + k)) || d; } catch (e) { return d; } };
   var save = function (k, v) { localStorage.setItem('tv.' + k, JSON.stringify(v)); };
@@ -28,7 +29,7 @@
     $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
     var h = d.getHours();
-    $('greeting').textContent = h < 5 ? 'Good night.' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
+    $('greeting').textContent = (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + NAME;
     var day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
     var w = WORDS[day % WORDS.length];
     $('word').textContent = w[0];
@@ -178,32 +179,30 @@
     $('note-card').hidden = !note;
   }
   var hide;
-  function apply(m) {
-    if (m.t === 'task') save('tasks', { day: today(), items: tasks().concat(m.v).slice(-8) });
-    else if (m.t === 'clear') save('tasks', { day: today(), items: [] });
-    else if (m.t === 'note') save('note', m.v);
-    else if (m.t === 'clear-note') save('note', '');
-    else {
-      $('banner').textContent = m.v;
+  function apply(part, m) {
+    // Both relays deliver everything, so ignore anything not newer than what we have.
+    if (!(m.ts > load('ts.' + part, 0))) return;
+    save('ts.' + part, m.ts);
+    if (part === 'tasks') save('tasks', { day: String(m.day), items: (m.items || []).map(String) });
+    else if (part === 'note') save('note', String(m.v));
+    else if (part === 'msg') {
+      $('banner').textContent = String(m.v);
       $('banner').hidden = false;
       clearTimeout(hide);
       hide = setTimeout(function () { $('banner').hidden = true; }, 30000);
     }
     show();
   }
-  function parse(text) {
-    try { var j = JSON.parse(text); if (j && typeof j.t === 'string') return { t: j.t, v: String(j.v || '') }; } catch (e) {}
-    var m = /^(task|note):\s*([\s\S]*)$/i.exec(text); // plain text, e.g. from an iPhone Shortcut
-    return m ? { t: m[1].toLowerCase(), v: m[2] } : { t: 'msg', v: text };
-  }
-  var since = load('last', '12h');
-  var source = new EventSource(RELAY + topicFor(code()) + '/sse?since=' + encodeURIComponent(since));
-  source.onmessage = function (e) {
-    var d = JSON.parse(e.data);
-    if (d.id === load('last', null)) return;
-    save('last', d.id);
-    apply(parse(d.message || ''));
-  };
+  keysFor(code()).then(function (k) {
+    BROKERS.forEach(function (url) {
+      var c = mqtt.connect(url, { reconnectPeriod: 5000 });
+      c.on('connect', function () { c.subscribe(k.topic + '/+', { qos: 1 }); });
+      c.on('error', function () {});
+      c.on('message', function (topic, bytes) {
+        unseal(k.key, bytes).then(function (m) { apply(topic.split('/').pop(), m); }).catch(function () {});
+      });
+    });
+  });
   show();
   setInterval(show, 60000);
 

@@ -6,12 +6,11 @@ today's tasks, a note, a word of the day and messages sent from a phone.
 - `index.html` runs on the TV. Pick a city in Settings.
 - `send.html` runs on the phone. Enter the code shown in the TV's Settings.
 
-Weather comes from [Open-Meteo](https://open-meteo.com/). Phone messages pass
-through the public [ntfy.sh](https://ntfy.sh/) relay: anyone who has the code
-can read and send them, so don't send anything sensitive. Messages sent while
-the TV is off are only picked up if the relay still holds them (about 12 hours
-by default). Tasks, the note, the city and the code are kept in the TV
-browser's local storage.
+Weather comes from [Open-Meteo](https://open-meteo.com/). Phone messages are
+encrypted with a key made from the TV code and pass through two free public
+MQTT relays (EMQX and HiveMQ). Tasks and the note are kept on the relay for the
+TV to pick up, though public relays don't guarantee it; messages only arrive
+while the dashboard is open. Photo credits are in `CREDITS.md`.
 
 Run locally with `python -m http.server 8000`, then open
 `http://localhost:8000/`.
