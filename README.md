@@ -15,3 +15,9 @@ browser's local storage.
 
 Run locally with `python -m http.server 8000`, then open
 `http://localhost:8000/`.
+
+## Run as a TV app with TizenBrew
+
+[TizenBrew](https://github.com/reisxd/TizenBrew) is a third-party tool for
+Samsung TVs. With this repository public, add the module
+`gh/akinolu52/tv-dashboard`. The phone page still needs GitHub Pages.

@@ -1,0 +1,8 @@
+{
+  "name": "tv-dashboard",
+  "version": "1.0.0",
+  "packageType": "app",
+  "appName": "TV Dashboard",
+  "appPath": "index.html",
+  "keys": []
+}

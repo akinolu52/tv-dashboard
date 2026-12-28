@@ -166,7 +166,21 @@
 
   // ---- settings ----
   $('code').textContent = code();
-  $('send-url').textContent = new URL('send.html', location.href).href;
+  // Under TizenBrew the TV loads this from itself, so the phone needs the public address.
+  var repo = /\/module\/gh%2F([^%@\/]+)%2F([^%@\/]+)/i.exec(location.pathname);
+  $('send-url').textContent = repo ? 'https://' + repo[1] + '.github.io/' + repo[2] + '/send.html'
+    : new URL('send.html', location.href).href;
+
+  // Move between controls with the remote's arrows.
+  document.addEventListener('keydown', function (e) {
+    var step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step) return;
+    var root = $('settings').open ? $('settings') : document;
+    var all = Array.from(root.querySelectorAll('button, input'));
+    var at = all.indexOf(document.activeElement);
+    all[at < 0 ? 0 : (at + step + all.length) % all.length].focus();
+    e.preventDefault();
+  });
   $('open-settings').onclick = function () { $('settings').showModal(); };
   $('close-settings').onclick = function () { $('settings').close(); };
   $('city-form').onsubmit = function (e) {
@@ -190,4 +204,5 @@
       .catch(function () { $('matches').textContent = 'Search failed'; });
   };
   if (!load('city', null)) $('settings').showModal();
+  else $('open-settings').focus();
 })();
