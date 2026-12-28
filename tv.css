@@ -34,8 +34,10 @@ li { font-size: 1.5em; padding: .55em .8em; margin-bottom: .4em; background: #ff
 .ambient #sky { opacity: 1; }
 .ambient .card, .ambient nav { visibility: hidden; }
 .ambient #clock { font-size: 13em; }
-#lagos { position: fixed; right: 3.4vw; bottom: 1.6vw; font-size: 1.4em; background: rgba(30,30,35,.72); border: 1px solid #ffffff14; border-radius: 2em; padding: .35em 1.1em; }
-#lagos b { font-weight: 500; font-size: 1.3em; margin-left: .3em; }
+#lagos { position: fixed; right: 3.4vw; bottom: 2vw; text-align: right; text-shadow: 0 2px 16px #000c; }
+#lagos-label { font-size: .8em; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; margin-right: -.24em; color: #ffd27d; }
+#lagos-time { font-size: 3.6em; font-weight: 200; line-height: 1.1; }
+#lagos small { font-size: .38em; font-weight: 400; margin-left: .35em; opacity: .75; }
 #banner { position: fixed; bottom: 2vw; left: 50%; transform: translateX(-50%); max-width: 70vw; background: #fff; color: #111; padding: 1em 2em; border-radius: 1.2vw; font-size: 2em; overflow-wrap: anywhere; z-index: 2; }
 button, input { font: inherit; padding: .5em 1em; border-radius: .5em; border: 1px solid #fff6; background: #ffffff22; color: inherit; }
 button:focus, input:focus { outline: 3px solid #ffd54a; }
@@ -47,7 +49,7 @@ dialog::backdrop { background: #000a; }
 @media (max-aspect-ratio: 1/1) {
   body { font-size: 16px; overflow: auto; }
   main { display: flex; flex-direction: column; height: auto; }
-  #lagos { position: static; display: table; margin: 12px auto; }
+  #lagos { position: static; margin: 12px 0; }
   .card { flex: none; }
   dialog { width: 92vw; }
 }
