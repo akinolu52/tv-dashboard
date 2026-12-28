@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV dashboard</title>
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="banner" hidden></div>
+<main>
+  <header>
+    <div><div id="clock"></div><div id="date"></div></div>
+    <button id="open-settings">Settings</button>
+  </header>
+  <section class="card" id="now">
+    <h2 id="place">Choose a city in Settings</h2>
+    <div id="temp"></div>
+    <div id="cond"></div>
+    <div id="detail"></div>
+  </section>
+  <section class="card">
+    <h2>Today's tasks</h2>
+    <ul id="tasks"></ul>
+  </section>
+  <section class="card">
+    <h2>Notes</h2>
+    <div id="note"></div>
+  </section>
+  <section class="card wide">
+    <h2>Next hours</h2>
+    <div class="strip" id="hours"></div>
+  </section>
+  <section class="card">
+    <h2>Word of the day</h2>
+    <div id="word"></div>
+    <div id="meaning"></div>
+    <div id="example"></div>
+  </section>
+  <section class="card full">
+    <h2>This week</h2>
+    <div class="strip" id="days"></div>
+  </section>
+</main>
+<dialog id="settings">
+  <h2>Settings</h2>
+  <form id="city-form">
+    <label for="city">City</label>
+    <input id="city" autocomplete="off">
+    <button>Search</button>
+  </form>
+  <div id="matches"></div>
+  <h3>Send from your phone</h3>
+  <p>Open <b id="send-url"></b> on your phone and enter this code:</p>
+  <p id="code"></p>
+  <p class="hint">Messages pass through the public ntfy.sh service. Anyone with the code can read and send them, so don't share it or send passwords.</p>
+  <button id="close-settings">Done</button>
+</dialog>
+<script src="words.js"></script>
+<script src="common.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

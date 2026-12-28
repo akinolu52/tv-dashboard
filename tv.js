@@ -1,0 +1,193 @@
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var load = function (k, d) { try { return JSON.parse(localStorage.getItem('tv.' + k)) || d; } catch (e) { return d; } };
+  var save = function (k, v) { localStorage.setItem('tv.' + k, JSON.stringify(v)); };
+  var el = function (tag, text) { var n = document.createElement(tag); n.textContent = text; return n; };
+  var today = function () { return new Date().toDateString(); };
+
+  // ---- clock and word of the day ----
+  function tick() {
+    var d = new Date();
+    $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    var day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+    var w = WORDS[day % WORDS.length];
+    $('word').textContent = w[0];
+    $('meaning').textContent = w[1];
+    $('example').textContent = w[2];
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---- weather ----
+  var sky = { kind: 'clear', night: false };
+  function kindOf(code) {
+    if (code >= 95) return 'storm';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 51) return 'rain';
+    if (code === 45 || code === 48) return 'fog';
+    if (code >= 2) return 'cloud';
+    return 'clear';
+  }
+  var NAMES = { clear: 'Clear', cloud: 'Cloudy', fog: 'Fog', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorm' };
+  function column(title, main, sub) {
+    var c = el('div', title);
+    c.appendChild(el('b', main));
+    c.appendChild(el('div', sub));
+    return c;
+  }
+  function weather() {
+    var city = load('city', null);
+    if (!city) return;
+    $('place').textContent = city.name;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=7')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (w) {
+        var c = w.current;
+        sky.kind = kindOf(c.weather_code);
+        sky.night = !c.is_day;
+        $('temp').textContent = Math.round(c.temperature_2m) + '°';
+        $('cond').textContent = NAMES[sky.kind];
+        $('detail').textContent = 'Feels like ' + Math.round(c.apparent_temperature) + '° · Wind ' + Math.round(c.wind_speed_10m) + ' km/h';
+        var h = w.hourly, start = 0;
+        while (start < h.time.length - 1 && h.time[start] < c.time.slice(0, 13)) start++;
+        $('hours').textContent = '';
+        for (var i = start; i < start + 8 && i < h.time.length; i++) {
+          $('hours').appendChild(column(h.time[i].slice(11, 16), Math.round(h.temperature_2m[i]) + '°',
+            NAMES[kindOf(h.weather_code[i])] + ' ' + (h.precipitation_probability[i] || 0) + '%'));
+        }
+        var d = w.daily;
+        $('days').textContent = '';
+        d.time.forEach(function (t, j) {
+          $('days').appendChild(column(new Date(t + 'T12:00').toLocaleDateString([], { weekday: 'short' }),
+            Math.round(d.temperature_2m_max[j]) + '° / ' + Math.round(d.temperature_2m_min[j]) + '°',
+            NAMES[kindOf(d.weather_code[j])] + ' ' + (d.precipitation_probability_max[j] || 0) + '%'));
+        });
+      })
+      .catch(function () { $('detail').textContent = 'Weather unavailable, retrying'; });
+  }
+  weather();
+  setInterval(weather, 10 * 60000);
+
+  // ---- animated background ----
+  var cv = $('sky'), g = cv.getContext('2d'), drops = [];
+  for (var i = 0; i < 220; i++) drops.push({ x: Math.random(), y: Math.random(), s: .4 + Math.random() });
+  var COLORS = { clear: ['#1565c0', '#64b5f6'], cloud: ['#455a64', '#90a4ae'], fog: ['#607d8b', '#b0bec5'],
+    rain: ['#1c2b3a', '#4a6274'], snow: ['#37506b', '#9fb6cc'], storm: ['#12121f', '#3b3b55'] };
+  function circle(x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  function draw(t) {
+    var W = cv.width = 960, H = cv.height = 540, k = sky.kind;
+    var colors = sky.night && (k === 'clear' || k === 'cloud') ? ['#050a1f', '#1d2b55'] : COLORS[k];
+    var fill = g.createLinearGradient(0, 0, 0, H);
+    fill.addColorStop(0, colors[0]); fill.addColorStop(1, colors[1]);
+    g.fillStyle = fill; g.fillRect(0, 0, W, H);
+    if (k === 'clear') {
+      if (sky.night) drops.forEach(function (d, i) { circle(d.x * W, d.y * H, d.s, 'rgba(255,255,255,' + (.4 + .4 * Math.sin(t / 700 + i)) + ')'); });
+      circle(W * .72, H * .16, 36, sky.night ? '#e8ecf5' : '#ffd54a');
+    }
+    if (k === 'cloud' || k === 'fog') {
+      drops.slice(0, 9).forEach(function (d) {
+        var x = ((d.x * W + t * .008 * d.s) % (W + 300)) - 150, y = d.y * H * (k === 'fog' ? 1 : .5);
+        [[0, 0, 55], [55, 8, 42], [-55, 12, 38]].forEach(function (p) { circle(x + p[0], y + p[1], p[2], 'rgba(255,255,255,.08)'); });
+      });
+    }
+    if (k === 'rain' || k === 'storm') {
+      g.strokeStyle = 'rgba(190,215,255,.5)'; g.beginPath();
+      drops.forEach(function (d) {
+        var y = (d.y * H + t * .6 * d.s) % H;
+        g.moveTo(d.x * W, y); g.lineTo(d.x * W - 3, y + 16 * d.s);
+      });
+      g.stroke();
+      if (k === 'storm' && t % 6000 < 90) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, W, H); }
+    }
+    if (k === 'snow') {
+      drops.forEach(function (d, i) { circle(d.x * W + 12 * Math.sin(t / 900 + i), (d.y * H + t * .045 * d.s) % H, 2 * d.s, 'rgba(255,255,255,.85)'); });
+    }
+  }
+  var last = 0;
+  (function frame(t) {
+    if (t - last > 33) { last = t; draw(t); } // about 30 fps to go easy on the TV
+    requestAnimationFrame(frame);
+  })(100);
+
+  // ---- tasks, notes and messages from the phone ----
+  function code() {
+    var c = load('code', null);
+    if (!c) {
+      var abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+      c = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (n) { return abc[n % abc.length]; }).join('');
+      save('code', c);
+    }
+    return c;
+  }
+  function tasks() {
+    var t = load('tasks', null);
+    return t && t.day === today() ? t.items : [];
+  }
+  function show() {
+    var list = tasks();
+    $('tasks').textContent = '';
+    list.forEach(function (x) { $('tasks').appendChild(el('li', '• ' + x)); });
+    if (!list.length) $('tasks').appendChild(el('li', 'Nothing yet'));
+    $('note').textContent = load('note', 'Send a note from your phone');
+  }
+  var hide;
+  function apply(m) {
+    if (m.t === 'task') save('tasks', { day: today(), items: tasks().concat(m.v).slice(-8) });
+    else if (m.t === 'clear') save('tasks', { day: today(), items: [] });
+    else if (m.t === 'note') save('note', m.v);
+    else {
+      $('banner').textContent = m.v;
+      $('banner').hidden = false;
+      clearTimeout(hide);
+      hide = setTimeout(function () { $('banner').hidden = true; }, 30000);
+    }
+    show();
+  }
+  function parse(text) {
+    try { var j = JSON.parse(text); if (j && typeof j.t === 'string') return { t: j.t, v: String(j.v || '') }; } catch (e) {}
+    var m = /^(task|note):\s*([\s\S]*)$/i.exec(text); // plain text, e.g. from an iPhone Shortcut
+    return m ? { t: m[1].toLowerCase(), v: m[2] } : { t: 'msg', v: text };
+  }
+  var since = load('last', '12h');
+  var source = new EventSource(RELAY + topicFor(code()) + '/sse?since=' + encodeURIComponent(since));
+  source.onmessage = function (e) {
+    var d = JSON.parse(e.data);
+    if (d.id === load('last', null)) return;
+    save('last', d.id);
+    apply(parse(d.message || ''));
+  };
+  show();
+  setInterval(show, 60000);
+
+  // ---- settings ----
+  $('code').textContent = code();
+  $('send-url').textContent = new URL('send.html', location.href).href;
+  $('open-settings').onclick = function () { $('settings').showModal(); };
+  $('close-settings').onclick = function () { $('settings').close(); };
+  $('city-form').onsubmit = function (e) {
+    e.preventDefault();
+    $('matches').textContent = 'Searching…';
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&name=' + encodeURIComponent($('city').value.trim()))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        $('matches').textContent = j.results ? '' : 'No match';
+        (j.results || []).forEach(function (r) {
+          var b = el('button', [r.name, r.admin1, r.country].filter(Boolean).join(', '));
+          b.onclick = function () {
+            save('city', { name: r.name, lat: r.latitude, lon: r.longitude });
+            $('matches').textContent = '';
+            $('settings').close();
+            weather();
+          };
+          $('matches').appendChild(b);
+        });
+      })
+      .catch(function () { $('matches').textContent = 'Search failed'; });
+  };
+  if (!load('city', null)) $('settings').showModal();
+})();
